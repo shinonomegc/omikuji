@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新春運試しおみくじ</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; background: #fdf6ec; color: #333; text-align: center; }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 24px; letter-spacing: .08em; color: #b3261e; margin: 8px 0 4px; }
+  .sub { font-size: 13px; color: #888; margin-bottom: 20px; }
+  #stage { position: relative; height: 420px; padding-top: 110px; }
+  #box { width: 170px; height: 210px; margin: 0 auto; background: linear-gradient(#c0392b, #96281b); border-radius: 14px 14px 8px 8px; position: relative; z-index: 2; cursor: pointer; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+  #box::before { content: ""; position: absolute; left: 12px; right: 12px; top: 12px; height: 26px; background: #f5d76e; border-radius: 6px; }
+  #box::after { content: "新春運試し"; position: absolute; left: 0; right: 0; top: 70px; color: #f5d76e; font-size: 20px; font-weight: bold; letter-spacing: .15em; }
+  #box.shake { animation: shake 1.8s ease-in-out; }
+  @keyframes shake {
+    0%,100% { transform: rotate(0); } 10% { transform: rotate(-7deg); } 20% { transform: rotate(6deg); }
+    30% { transform: rotate(-6deg); } 40% { transform: rotate(5deg); } 50% { transform: rotate(-4deg); }
+    60% { transform: rotate(3deg); } 70% { transform: rotate(-2deg); } 80% { transform: rotate(1deg); }
+  }
+  #stick { position: absolute; left: 50%; top: 120px; width: 34px; height: 190px; margin-left: -17px; background: #fff; border: 1px solid #ddd; border-radius: 4px; transform: translateY(0); transition: transform 1.35s ease; z-index: 1; display: flex; align-items: center; justify-content: center; padding-bottom: 90px; writing-mode: vertical-rl; font-size: 22px; font-weight: bold; color: #b3261e; }
+  #stick.peek { transform: translateY(-28px); }
+  #stick.out { transform: translateY(-120px); }
+  #stick .tip { position: absolute; top: 0; left: 0; right: 0; height: 22px; background: #c0392b; border-radius: 4px 4px 0 0; }
+  #result { display: none; margin-top: 10px; }
+  #result.show { display: block; animation: pop .5s ease; }
+  @keyframes pop { 0% { transform: scale(.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .rays { width: 220px; height: 220px; margin: 0 auto; border-radius: 50%; background: repeating-conic-gradient(#f5d76e 0 12deg, #fdf6ec 12deg 24deg); display: flex; align-items: center; justify-content: center; animation: spin 14s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .fortune { width: 150px; height: 150px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: bold; color: #b3261e; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+  #prizeBox { margin: 16px auto 0; max-width: 340px; border: 2px solid #d4af37; border-radius: 10px; padding: 12px; background: #fffbe6; }
+  #prizeBox .label { font-size: 12px; color: #a8842c; letter-spacing: .2em; }
+  #prizeBox .prize { font-size: 18px; font-weight: bold; margin-top: 4px; }
+  #comment { margin: 16px auto 0; max-width: 340px; font-size: 15px; line-height: 1.7; text-align: left; background: #fff; border-radius: 10px; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  #again { margin-top: 20px; font-size: 13px; color: #888; }
+  #drawBtn { margin-top: 8px; padding: 14px 28px; font-size: 17px; font-weight: bold; color: #fff; background: #b3261e; border: none; border-radius: 999px; cursor: pointer; box-shadow: 0 4px 12px rgba(179,38,30,.4); }
+  #drawBtn:disabled { background: #ccc; box-shadow: none; cursor: default; }
+  #note { margin-top: 24px; font-size: 12px; color: #aaa; }
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <h1>新春運試しおみくじ</h1>
+  <div class="sub">1人1回限りです。箱をタップしておみくじを引いてください。</div>
+  <div id="stage">
+    <div id="box"></div>
+    <div id="stick"><span class="tip"></span><span id="stickText"></span></div>
+  </div>
+  <button id="drawBtn">おみくじを引く</button>
+  <div id="result">
+    <div class="rays" id="rays"><div class="fortune" id="fortuneText"></div></div>
+    <div id="prizeBox"><div class="label">特典</div><div class="prize" id="prizeText"></div></div>
+    <div id="comment"></div>
+    <div id="again"></div>
+  </div>
+  <div id="note">特典のご利用は来場時にお声がけください。</div>
+</div>
+<script>
+  // 結果はURLから読む（LIFFが ?liff.state=... として渡す）。
+  // 抽選はサーバー側（Webhook）で済んでいるので、このページは表示だけを行う。
+  // Googleのサーバーを呼ばないため、スマホのGoogleアカウントの数に左右されない。
+  const FORTUNES = [
+    { name: '大吉', weight: 5 }, { name: '中吉', weight: 10 }, { name: '小吉', weight: 20 },
+    { name: '吉', weight: 20 }, { name: '末吉', weight: 20 }, { name: '平', weight: 25 }
+  ];
+  const SHAKE_MS = 1800, PEEK_MS = 780, RISE_MS = 1420;
+  let drawn = false;
+  const urlResult = getResultFromUrl();
+
+  const box = document.getElementById('box');
+  const stick = document.getElementById('stick');
+  const btn = document.getElementById('drawBtn');
+
+  if (!urlResult) {
+    document.getElementById('note').textContent = 'デモ表示中です。LINEアプリから「おみくじ」と送ると1人1回の抽選になります。';
+  }
+  btn.addEventListener('click', onDraw);
+
+  function getResultFromUrl() {
+    const q = new URLSearchParams(location.search);
+    let params = q;
+    const state = q.get('liff.state');
+    if (state) {
+      try { params = new URLSearchParams(decodeURIComponent(state)); }
+      catch (e) { params = new URLSearchParams(state); }
+    }
+    const f = params.get('f');
+    if (!f) return null;
+    return { fortune: f, prize: params.get('p') || '', comment: params.get('c') || '', already: params.get('a') === '1' };
+  }
+
+  // URLに結果がないときの見た目確認用（デモ）。本番の抽選はサーバー側で行う。
+  function demoResult() {
+    const total = FORTUNES.reduce((s, f) => s + f.weight, 0);
+    let r = Math.random() * total, picked = FORTUNES[FORTUNES.length - 1];
+    for (const f of FORTUNES) { r -= f.weight; if (r <= 0) { picked = f; break; } }
+    return { fortune: picked.name, prize: '', comment: 'デモ表示中です。LINEアプリから「おみくじ」と送ると、本番の抽選になります。', already: false };
+  }
+
+  function onDraw() {
+    if (drawn) return;
+    drawn = true;
+    btn.disabled = true;
+    btn.textContent = '振っています…';
+    const res = urlResult || demoResult();
+    box.classList.add('shake');
+    setTimeout(() => { stick.classList.add('peek'); }, SHAKE_MS);
+    setTimeout(() => { stick.classList.add('out'); }, SHAKE_MS + PEEK_MS);
+    setTimeout(() => { showResult(res); }, SHAKE_MS + PEEK_MS + RISE_MS);
+  }
+
+  function showResult(res) {
+    const fortune = res ? res.fortune : '大吉';
+    const comment = res ? res.comment : '';
+    const prize = res ? res.prize : '';
+    document.getElementById('stickText').textContent = fortune;
+    document.getElementById('fortuneText').textContent = fortune;
+    document.getElementById('comment').textContent = comment;
+    if (res && res.already) {
+      document.getElementById('again').textContent = 'すでに引いています。結果はこの画面のとおりです。';
+    }
+    if (prize) {
+      document.getElementById('prizeText').textContent = prize;
+    } else {
+      document.getElementById('prizeBox').classList.add('hidden');
+    }
+    if (fortune === '大吉' || fortune === '中吉') {
+      document.getElementById('rays').style.display = 'flex';
+      confetti(fortune === '大吉' ? 150 : 80);
+    } else {
+      document.getElementById('rays').style.display = 'none';
+      document.querySelector('.fortune').style.boxShadow = '0 4px 14px rgba(0,0,0,.2)';
+      if (fortune === '小吉' || fortune === '吉') confetti(30);
+    }
+    document.getElementById('result').classList.add('show');
+    btn.classList.add('hidden');
+    if (navigator.vibrate) navigator.vibrate(fortune === '大吉' ? [80, 40, 80] : 40);
+  }
+
+  function confetti(n) {
+    const c = document.getElementById('confetti');
+    const ctx = c.getContext('2d');
+    c.width = innerWidth; c.height = innerHeight;
+    const colors = ['#d4af37', '#c0392b', '#ffffff', '#f5d76e', '#e67e22'];
+    const parts = [];
+    for (let i = 0; i < n; i++) {
+      parts.push({ x: Math.random() * c.width, y: -20 - Math.random() * 80, s: 5 + Math.random() * 6, vy: 2 + Math.random() * 3, vx: -1 + Math.random() * 2, r: Math.random() * Math.PI, vr: -0.1 + Math.random() * 0.2, col: colors[i % colors.length] });
+    }
+    let frames = 0;
+    (function tick() {
+      ctx.clearRect(0, 0, c.width, c.height);
+      parts.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+        ctx.fillStyle = p.col; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6);
+        ctx.restore();
+      });
+      if (++frames < 240) requestAnimationFrame(tick);
+      else ctx.clearRect(0, 0, c.width, c.height);
+    })();
+  }
+</script>
+</body>
+</html>

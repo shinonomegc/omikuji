@@ -9,53 +9,106 @@
   body { margin: 0; font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; background: #fdf6ec; color: #333; text-align: center; }
   .wrap { max-width: 480px; margin: 0 auto; padding: 20px 16px 40px; }
   h1 { font-size: 24px; letter-spacing: .08em; color: #b3261e; margin: 8px 0 4px; }
-  .sub { font-size: 13px; color: #888; margin-bottom: 20px; }
-  #stage { position: relative; height: 420px; padding-top: 110px; }
-  #box { width: 170px; height: 210px; margin: 0 auto; background: linear-gradient(#c0392b, #96281b); border-radius: 14px 14px 8px 8px; position: relative; z-index: 2; cursor: pointer; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
-  #box::before { content: ""; position: absolute; left: 12px; right: 12px; top: 12px; height: 26px; background: #f5d76e; border-radius: 6px; }
-  #box::after { content: "新春運試し"; position: absolute; left: 0; right: 0; top: 70px; color: #f5d76e; font-size: 20px; font-weight: bold; letter-spacing: .15em; }
-  #box.shake { animation: shake 1.8s ease-in-out; }
+  .sub { font-size: 13px; color: #888; margin-bottom: 8px; }
+  #stage { position: relative; height: 440px; }
+  /* 六角形のおみくじ筒 */
+  #tubeWrap { position: absolute; left: 50%; bottom: 6px; width: 200px; height: 360px; margin-left: -100px; transform-origin: 50% 92%; cursor: pointer; }
+  #tubeWrap.shake { animation: shake 1.7s ease-in-out; }
   @keyframes shake {
-    0%,100% { transform: rotate(0); } 10% { transform: rotate(-7deg); } 20% { transform: rotate(6deg); }
-    30% { transform: rotate(-6deg); } 40% { transform: rotate(5deg); } 50% { transform: rotate(-4deg); }
-    60% { transform: rotate(3deg); } 70% { transform: rotate(-2deg); } 80% { transform: rotate(1deg); }
+    0%,100% { transform: rotate(0) translateY(0); }
+    6% { transform: rotate(-9deg) translateY(-8px); } 13% { transform: rotate(8deg) translateY(0); }
+    20% { transform: rotate(-10deg) translateY(-10px); } 27% { transform: rotate(9deg) translateY(-2px); }
+    34% { transform: rotate(-8deg) translateY(-9px); } 41% { transform: rotate(8deg) translateY(0); }
+    48% { transform: rotate(-7deg) translateY(-7px); } 55% { transform: rotate(6deg) translateY(-1px); }
+    62% { transform: rotate(-5deg) translateY(-5px); } 70% { transform: rotate(4deg) translateY(0); }
+    78% { transform: rotate(-3deg) translateY(-3px); } 86% { transform: rotate(2deg) translateY(0); }
+    93% { transform: rotate(-1deg) translateY(-1px); }
   }
-  #stick { position: absolute; left: 50%; top: 120px; width: 34px; height: 190px; margin-left: -17px; background: #fff; border: 1px solid #ddd; border-radius: 4px; transform: translateY(0); transition: transform 1.35s ease; z-index: 1; display: flex; align-items: center; justify-content: center; padding-bottom: 90px; writing-mode: vertical-rl; font-size: 22px; font-weight: bold; color: #b3261e; }
-  #stick.peek { transform: translateY(-28px); }
-  #stick.out { transform: translateY(-120px); }
+  #tubeWrap.tilt { transform: rotate(-4deg); transition: transform .45s ease; }
+  #shadow { position: absolute; left: 50%; bottom: -2px; width: 180px; height: 26px; margin-left: -90px; background: radial-gradient(ellipse at center, rgba(0,0,0,.28), rgba(0,0,0,0) 70%); border-radius: 50%; }
+  #tube { position: absolute; left: 50%; bottom: 12px; width: 172px; height: 248px; margin-left: -86px; z-index: 2;
+    clip-path: polygon(16% 0, 84% 0, 100% 7%, 100% 93%, 84% 100%, 16% 100%, 0 93%, 0 7%);
+    background:
+      linear-gradient(180deg, rgba(0,0,0,0) 0 30px, #b3261e 30px 46px, rgba(0,0,0,0) 46px),
+      linear-gradient(90deg, #a87a46 0, #b98a52 15%, #8a6238 16.5%, #e3ba82 18%, #dcb078 50%, #d3a668 82%, #8a6238 83.5%, #b98a52 85%, #96703f 100%);
+    box-shadow: inset 0 -18px 24px rgba(0,0,0,.18);
+  }
+  #tube::after { content: ""; position: absolute; inset: 0;
+    background: repeating-linear-gradient(90deg, rgba(90,55,20,.10) 0 2px, rgba(0,0,0,0) 2px 11px);
+  }
+  #tubeText { position: absolute; left: 50%; top: 78px; transform: translateX(-50%); z-index: 3; writing-mode: vertical-rl;
+    font-size: 30px; font-weight: bold; letter-spacing: .34em; color: #6e451c; text-shadow: 0 1px 0 rgba(255,255,255,.35); }
+  #cap { position: absolute; left: 50%; bottom: 248px; width: 172px; height: 46px; margin-left: -86px; z-index: 4;
+    clip-path: polygon(16% 0, 84% 0, 100% 50%, 84% 100%, 16% 100%, 0 50%);
+    background: linear-gradient(180deg, #e8c48c, #c99e5f);
+  }
+  #hole { position: absolute; left: 50%; top: 50%; width: 48px; height: 17px; margin: -8px 0 0 -24px;
+    background: radial-gradient(ellipse at center, #1d1005 55%, #4a2f14 100%); border-radius: 50%;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.4); }
+  #stick { position: absolute; left: 50%; bottom: 34px; width: 30px; height: 216px; margin-left: -15px; z-index: 1;
+    background: linear-gradient(90deg, #e8e2d4, #fffdf4 40%, #f3ecdc); border: 1px solid #d8cfba; border-radius: 4px;
+    transform: translateY(0); transition: transform .55s ease;
+    display: flex; align-items: flex-start; justify-content: center; padding-top: 30px;
+    writing-mode: vertical-rl; font-size: 21px; font-weight: bold; color: #b3261e; letter-spacing: .18em; }
+  #stick.peek { transform: translateY(-54px); }
+  #stick.out { transform: translateY(-182px); transition: transform 1.7s cubic-bezier(.22,.9,.32,1); animation: wobble 1.7s ease-in-out; }
+  @keyframes wobble { 0%,100% { rotate: 0deg; } 25% { rotate: 2.2deg; } 55% { rotate: -1.8deg; } 80% { rotate: 1deg; } }
   #stick .tip { position: absolute; top: 0; left: 0; right: 0; height: 22px; background: #c0392b; border-radius: 4px 4px 0 0; }
-  #result { display: none; margin-top: 10px; }
-  #result.show { display: block; animation: pop .5s ease; }
-  @keyframes pop { 0% { transform: scale(.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-  .rays { width: 220px; height: 220px; margin: 0 auto; border-radius: 50%; background: repeating-conic-gradient(#f5d76e 0 12deg, #fdf6ec 12deg 24deg); display: flex; align-items: center; justify-content: center; animation: spin 14s linear infinite; }
+  #stick.kyo { color: #555; }
+  /* 結果（おみくじの紙） */
+  #result { display: none; margin: 6px auto 0; max-width: 360px; background: #fffdf6; border: 1px solid #e5d9bd; border-top: 6px solid #b3261e;
+    border-radius: 4px; padding: 18px 16px 20px; box-shadow: 0 8px 22px rgba(0,0,0,.14); }
+  #result.show { display: block; animation: unfold .65s cubic-bezier(.2,.9,.3,1.15); transform-origin: 50% 0; }
+  @keyframes unfold { 0% { transform: scaleY(.35); opacity: 0; } 60% { opacity: 1; } 100% { transform: scaleY(1); opacity: 1; } }
+  .rays { width: 200px; height: 200px; margin: 0 auto; border-radius: 50%; background: repeating-conic-gradient(#f5d76e 0 12deg, #fffdf6 12deg 24deg); display: flex; align-items: center; justify-content: center; animation: spin 14s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .fortune { width: 150px; height: 150px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: bold; color: #b3261e; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
-  #prizeBox { margin: 16px auto 0; max-width: 340px; border: 2px solid #d4af37; border-radius: 10px; padding: 12px; background: #fffbe6; position: relative; cursor: pointer; }
+  .fortune { width: 138px; height: 138px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: bold; color: #b3261e; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+  .fortune.kyo { color: #555; }
+  #prizeBox { margin: 16px auto 0; max-width: 320px; border: 2px solid #d4af37; border-radius: 10px; padding: 12px; background: #fffbe6; position: relative; cursor: pointer; }
   #prizeBox .label { font-size: 12px; color: #a8842c; letter-spacing: .2em; }
   #prizeBox .prize { font-size: 18px; font-weight: bold; margin-top: 4px; }
   #stamp { display: none; position: absolute; right: 10px; top: 50%; transform: translateY(-50%) rotate(-12deg); border: 3px solid #b3261e; color: #b3261e; font-weight: bold; font-size: 20px; padding: 2px 10px; border-radius: 6px; background: rgba(255,255,255,.8); letter-spacing: .1em; }
   #stamp.show { display: block; }
   #redeemedAt { font-size: 12px; color: #b3261e; margin-top: 6px; display: none; }
   #prizeHint { font-size: 11px; color: #aaa; margin-top: 6px; }
-  .fortune.kyo { color: #555; }
-  #stick.kyo { color: #555; }
-  #comment { margin: 16px auto 0; max-width: 340px; font-size: 15px; line-height: 1.7; text-align: left; background: #fff; border-radius: 10px; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
-  #again { margin-top: 20px; font-size: 13px; color: #888; }
-  #drawBtn { margin-top: 8px; padding: 14px 28px; font-size: 17px; font-weight: bold; color: #fff; background: #b3261e; border: none; border-radius: 999px; cursor: pointer; box-shadow: 0 4px 12px rgba(179,38,30,.4); }
+  #comment { margin: 16px auto 0; max-width: 320px; font-size: 15px; line-height: 1.7; text-align: left; }
+  #again { margin-top: 16px; font-size: 13px; color: #888; }
+  #drawBtn { margin-top: 4px; padding: 14px 30px; font-size: 17px; font-weight: bold; color: #fff; background: #b3261e; border: none; border-radius: 999px; cursor: pointer; box-shadow: 0 4px 12px rgba(179,38,30,.4); }
   #drawBtn:disabled { background: #ccc; box-shadow: none; cursor: default; }
   #note { margin-top: 24px; font-size: 12px; color: #aaa; }
   #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+  #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 20; }
+  #flash.go { animation: flash .55s ease-out; }
+  @keyframes flash { 0% { opacity: 0; } 22% { opacity: .95; } 100% { opacity: 0; } }
+  #bigFortune { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 21; pointer-events: none;
+    font-size: 128px; font-weight: bold; color: #b3261e; letter-spacing: .06em; text-shadow: 0 6px 30px rgba(179,38,30,.35); }
+  #bigFortune.kyo { color: #555; text-shadow: 0 6px 30px rgba(0,0,0,.3); }
+  #bigFortune.go { display: flex; animation: zoomIn 1.25s cubic-bezier(.16,.9,.3,1) forwards; }
+  @keyframes zoomIn {
+    0% { transform: scale(.25); opacity: 0; }
+    35% { transform: scale(1.12); opacity: 1; }
+    48% { transform: scale(1); }
+    78% { transform: scale(1.04); opacity: 1; }
+    100% { transform: scale(1.1); opacity: 0; }
+  }
   .hidden { display: none !important; }
 </style>
 </head>
 <body>
 <canvas id="confetti"></canvas>
+<div id="flash"></div>
+<div id="bigFortune"></div>
 <div class="wrap">
   <h1>新春運試しおみくじ</h1>
-  <div class="sub">1人1回限りです。箱をタップしておみくじを引いてください。</div>
+  <div class="sub">1人1回限りです。筒をタップして振ってください。（からから音がします）</div>
   <div id="stage">
-    <div id="box"></div>
-    <div id="stick"><span class="tip"></span><span id="stickText"></span></div>
+    <div id="tubeWrap">
+      <div id="shadow"></div>
+      <div id="stick"><span class="tip"></span><span id="stickText"></span></div>
+      <div id="tube"></div>
+      <div id="tubeText">おみくじ</div>
+      <div id="cap"><div id="hole"></div></div>
+    </div>
   </div>
   <button id="drawBtn">おみくじを引く</button>
   <div id="result">
@@ -67,19 +120,18 @@
   <div id="note">特典のご利用は来場時にお声がけください。</div>
 </div>
 <script>
-  // 結果はURLから読む（LIFFが ?liff.state=... として渡す）。
-  // 抽選はサーバー側（Webhook）で済んでいるので、このページは表示だけを行う。
-  // Googleのサーバーを呼ばないため、スマホのGoogleアカウントの数に左右されない。
+  // 結果はURLから読む（直接リンク、またはLIFFの ?liff.state=...）。
+  // 抽選はサーバー側（Webhook）で済んでいるので、このページは演出と表示だけを行う。
   const FORTUNES = [
     { name: '大吉', weight: 5 }, { name: '中吉', weight: 10 }, { name: '小吉', weight: 20 },
     { name: '吉', weight: 20 }, { name: '末吉', weight: 20 }, { name: '凶', weight: 25 }
   ];
   const GAS_URL = 'https://script.google.com/macros/s/AKfycbzyNAgy458bGyWppqohxSQNzM1TSGHCroqv9jUIMSQgwvK6AdvYHxkQkmtWFe9IouTe/exec';
-  const SHAKE_MS = 1800, PEEK_MS = 780, RISE_MS = 1420;
+  const SHAKE_MS = 1700, PEEK_MS = 750, RISE_MS = 1750;
   let drawn = false;
   const urlResult = getResultFromUrl();
 
-  const box = document.getElementById('box');
+  const tubeWrap = document.getElementById('tubeWrap');
   const stick = document.getElementById('stick');
   const btn = document.getElementById('drawBtn');
 
@@ -87,6 +139,7 @@
     document.getElementById('note').textContent = 'デモ表示中です。LINEアプリから「おみくじ」と送ると1人1回の抽選になります。';
   }
   btn.addEventListener('click', onDraw);
+  tubeWrap.addEventListener('click', onDraw);
   document.getElementById('prizeBox').addEventListener('click', onPrizeTap);
 
   function storageKey(kind) { return 'omikuji-' + kind + '-' + (urlResult && urlResult.code ? urlResult.code : 'demo'); }
@@ -127,11 +180,44 @@
     drawn = true;
     btn.disabled = true;
     btn.textContent = '振っています…';
+    ensureAudio();
     const res = urlResult || demoResult();
-    box.classList.add('shake');
-    setTimeout(() => { stick.classList.add('peek'); }, SHAKE_MS);
-    setTimeout(() => { stick.classList.add('out'); }, SHAKE_MS + PEEK_MS);
-    setTimeout(() => { showResult(res); }, SHAKE_MS + PEEK_MS + RISE_MS);
+    document.getElementById('stickText').textContent = res.fortune;
+    if (res.fortune === '凶') stick.classList.add('kyo');
+    tubeWrap.classList.add('shake');
+    rattle(SHAKE_MS / 1000);
+    if (navigator.vibrate) navigator.vibrate([30, 60, 30, 60, 30]);
+    setTimeout(() => {
+      tubeWrap.classList.remove('shake');
+      tubeWrap.classList.add('tilt');
+      stick.classList.add('peek');
+      knock(0, 0.18, 620);
+    }, SHAKE_MS);
+    setTimeout(() => {
+      stick.classList.remove('peek');
+      stick.classList.add('out');
+      slideSound();
+    }, SHAKE_MS + PEEK_MS);
+    // ホワイトアウトして運勢が大きくズームアップ（全運勢共通のクライマックス）
+    setTimeout(() => {
+      const flash = document.getElementById('flash');
+      const big = document.getElementById('bigFortune');
+      big.textContent = res.fortune;
+      if (res.fortune === '凶') big.classList.add('kyo');
+      flash.classList.add('go');
+      big.classList.add('go');
+      if (res.fortune === '大吉' || res.fortune === '中吉') {
+        chime([1318, 1760]);
+        confetti(res.fortune === '大吉' ? 150 : 80);
+      } else if (res.fortune === '凶') {
+        chime([392, 311]);
+      } else {
+        chime([880]);
+        if (res.fortune === '小吉' || res.fortune === '吉') confetti(30);
+      }
+      if (navigator.vibrate) navigator.vibrate(res.fortune === '大吉' ? [80, 40, 80] : 50);
+    }, SHAKE_MS + PEEK_MS + RISE_MS);
+    setTimeout(() => { showResult(res, false); }, SHAKE_MS + PEEK_MS + RISE_MS + 1150);
   }
 
   function showResult(res, instant) {
@@ -158,15 +244,12 @@
     const rays = document.getElementById('rays');
     if (fortune === '大吉' || fortune === '中吉') {
       rays.style.display = 'flex';
-      if (!instant) confetti(fortune === '大吉' ? 150 : 80);
     } else {
       rays.style.background = 'none';
       rays.style.animation = 'none';
-      if (!instant && (fortune === '小吉' || fortune === '吉')) confetti(30);
     }
     document.getElementById('result').classList.add('show');
     btn.classList.add('hidden');
-    if (!instant && navigator.vibrate) navigator.vibrate(fortune === '大吉' ? [80, 40, 80] : 40);
     lsSet(storageKey('drawn'), '1');
   }
 
@@ -199,6 +282,77 @@
     s.src = GAS_URL + '?action=redeem&d=' + encodeURIComponent(urlResult.code) + '&callback=' + cb;
     s.onerror = function () { delete window[cb]; };
     document.body.appendChild(s);
+  }
+
+  // ---- 音（Web Audioで合成。外部ファイルなし） ----
+  let audioCtx = null, noiseBuf = null;
+  function ensureAudio() {
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function getNoise() {
+    if (!noiseBuf) {
+      noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.1, audioCtx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    return noiseBuf;
+  }
+  // 木の棒が当たる「から」という音
+  function knock(delay, vol, freq) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, t);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.45, t + 0.045);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + 0.08);
+    const src = audioCtx.createBufferSource(); src.buffer = getNoise();
+    const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = 1.1;
+    const ng = audioCtx.createGain();
+    ng.gain.setValueAtTime(vol * 0.8, t);
+    ng.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
+    src.connect(bp); bp.connect(ng); ng.connect(audioCtx.destination);
+    src.start(t); src.stop(t + 0.05);
+  }
+  function rattle(duration) {
+    let t = 0;
+    while (t < duration) {
+      knock(t, 0.10 + Math.random() * 0.16, 650 + Math.random() * 750);
+      t += 0.045 + Math.random() * 0.085;
+    }
+  }
+  // 棒がせり上がる擦れ音
+  function slideSound() {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime;
+    const src = audioCtx.createBufferSource(); src.buffer = getNoise(); src.loop = true;
+    const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.5;
+    bp.frequency.setValueAtTime(900, t);
+    bp.frequency.linearRampToValueAtTime(1700, t + 1.4);
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.05, t + 0.25);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.55);
+    src.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
+    src.start(t); src.stop(t + 1.6);
+  }
+  function chime(notes) {
+    if (!audioCtx) return;
+    notes.forEach((f, i) => {
+      const t = audioCtx.currentTime + i * 0.16;
+      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.type = 'sine'; osc.frequency.value = f;
+      g.gain.setValueAtTime(0.12, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + 0.75);
+    });
   }
 
   function confetti(n) {

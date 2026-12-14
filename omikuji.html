@@ -30,9 +30,15 @@
   .rays { width: 220px; height: 220px; margin: 0 auto; border-radius: 50%; background: repeating-conic-gradient(#f5d76e 0 12deg, #fdf6ec 12deg 24deg); display: flex; align-items: center; justify-content: center; animation: spin 14s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .fortune { width: 150px; height: 150px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: bold; color: #b3261e; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
-  #prizeBox { margin: 16px auto 0; max-width: 340px; border: 2px solid #d4af37; border-radius: 10px; padding: 12px; background: #fffbe6; }
+  #prizeBox { margin: 16px auto 0; max-width: 340px; border: 2px solid #d4af37; border-radius: 10px; padding: 12px; background: #fffbe6; position: relative; cursor: pointer; }
   #prizeBox .label { font-size: 12px; color: #a8842c; letter-spacing: .2em; }
   #prizeBox .prize { font-size: 18px; font-weight: bold; margin-top: 4px; }
+  #stamp { display: none; position: absolute; right: 10px; top: 50%; transform: translateY(-50%) rotate(-12deg); border: 3px solid #b3261e; color: #b3261e; font-weight: bold; font-size: 20px; padding: 2px 10px; border-radius: 6px; background: rgba(255,255,255,.8); letter-spacing: .1em; }
+  #stamp.show { display: block; }
+  #redeemedAt { font-size: 12px; color: #b3261e; margin-top: 6px; display: none; }
+  #prizeHint { font-size: 11px; color: #aaa; margin-top: 6px; }
+  .fortune.kyo { color: #555; }
+  #stick.kyo { color: #555; }
   #comment { margin: 16px auto 0; max-width: 340px; font-size: 15px; line-height: 1.7; text-align: left; background: #fff; border-radius: 10px; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
   #again { margin-top: 20px; font-size: 13px; color: #888; }
   #drawBtn { margin-top: 8px; padding: 14px 28px; font-size: 17px; font-weight: bold; color: #fff; background: #b3261e; border: none; border-radius: 999px; cursor: pointer; box-shadow: 0 4px 12px rgba(179,38,30,.4); }
@@ -54,7 +60,7 @@
   <button id="drawBtn">おみくじを引く</button>
   <div id="result">
     <div class="rays" id="rays"><div class="fortune" id="fortuneText"></div></div>
-    <div id="prizeBox"><div class="label">特典</div><div class="prize" id="prizeText"></div></div>
+    <div id="prizeBox"><div class="label">特典</div><div class="prize" id="prizeText"></div><div id="stamp">渡し済み</div><div id="redeemedAt"></div><div id="prizeHint">特典のお渡し時にスタッフがタップします</div></div>
     <div id="comment"></div>
     <div id="again"></div>
   </div>
@@ -66,8 +72,9 @@
   // Googleのサーバーを呼ばないため、スマホのGoogleアカウントの数に左右されない。
   const FORTUNES = [
     { name: '大吉', weight: 5 }, { name: '中吉', weight: 10 }, { name: '小吉', weight: 20 },
-    { name: '吉', weight: 20 }, { name: '末吉', weight: 20 }, { name: '平', weight: 25 }
+    { name: '吉', weight: 20 }, { name: '末吉', weight: 20 }, { name: '凶', weight: 25 }
   ];
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycbzyNAgy458bGyWppqohxSQNzM1TSGHCroqv9jUIMSQgwvK6AdvYHxkQkmtWFe9IouTe/exec';
   const SHAKE_MS = 1800, PEEK_MS = 780, RISE_MS = 1420;
   let drawn = false;
   const urlResult = getResultFromUrl();
@@ -80,6 +87,19 @@
     document.getElementById('note').textContent = 'デモ表示中です。LINEアプリから「おみくじ」と送ると1人1回の抽選になります。';
   }
   btn.addEventListener('click', onDraw);
+  document.getElementById('prizeBox').addEventListener('click', onPrizeTap);
+
+  function storageKey(kind) { return 'omikuji-' + kind + '-' + (urlResult && urlResult.code ? urlResult.code : 'demo'); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  // すでに引いている場合は演出なしで結果だけ表示する（ボタンも出さない）
+  if (urlResult && (urlResult.already || lsGet(storageKey('drawn')))) {
+    document.getElementById('stage').classList.add('hidden');
+    btn.classList.add('hidden');
+    document.querySelector('.sub').textContent = '引いたおみくじの結果です。';
+    showResult(urlResult, true);
+  }
 
   function getResultFromUrl() {
     const q = new URLSearchParams(location.search);
@@ -91,7 +111,7 @@
     }
     const f = params.get('f');
     if (!f) return null;
-    return { fortune: f, prize: params.get('p') || '', comment: params.get('c') || '', already: params.get('a') === '1' };
+    return { fortune: f, prize: params.get('p') || '', comment: params.get('c') || '', code: params.get('d') || '', already: params.get('a') === '1' };
   }
 
   // URLに結果がないときの見た目確認用（デモ）。本番の抽選はサーバー側で行う。
@@ -99,7 +119,7 @@
     const total = FORTUNES.reduce((s, f) => s + f.weight, 0);
     let r = Math.random() * total, picked = FORTUNES[FORTUNES.length - 1];
     for (const f of FORTUNES) { r -= f.weight; if (r <= 0) { picked = f; break; } }
-    return { fortune: picked.name, prize: '', comment: 'デモ表示中です。LINEアプリから「おみくじ」と送ると、本番の抽選になります。', already: false };
+    return { fortune: picked.name, prize: '', comment: 'デモ表示中です。LINEアプリから「おみくじ」と送ると、本番の抽選になります。', code: '', already: false };
   }
 
   function onDraw() {
@@ -114,32 +134,71 @@
     setTimeout(() => { showResult(res); }, SHAKE_MS + PEEK_MS + RISE_MS);
   }
 
-  function showResult(res) {
+  function showResult(res, instant) {
     const fortune = res ? res.fortune : '大吉';
     const comment = res ? res.comment : '';
     const prize = res ? res.prize : '';
     document.getElementById('stickText').textContent = fortune;
     document.getElementById('fortuneText').textContent = fortune;
     document.getElementById('comment').textContent = comment;
-    if (res && res.already) {
+    if (fortune === '凶') {
+      document.getElementById('fortuneText').classList.add('kyo');
+      stick.classList.add('kyo');
+    }
+    if (res && (res.already || instant)) {
       document.getElementById('again').textContent = 'すでに引いています。結果はこの画面のとおりです。';
     }
     if (prize) {
       document.getElementById('prizeText').textContent = prize;
+      const redeemed = lsGet(storageKey('redeemed'));
+      if (redeemed) showStamp(redeemed);
     } else {
       document.getElementById('prizeBox').classList.add('hidden');
     }
+    const rays = document.getElementById('rays');
     if (fortune === '大吉' || fortune === '中吉') {
-      document.getElementById('rays').style.display = 'flex';
-      confetti(fortune === '大吉' ? 150 : 80);
+      rays.style.display = 'flex';
+      if (!instant) confetti(fortune === '大吉' ? 150 : 80);
     } else {
-      document.getElementById('rays').style.display = 'none';
-      document.querySelector('.fortune').style.boxShadow = '0 4px 14px rgba(0,0,0,.2)';
-      if (fortune === '小吉' || fortune === '吉') confetti(30);
+      rays.style.background = 'none';
+      rays.style.animation = 'none';
+      if (!instant && (fortune === '小吉' || fortune === '吉')) confetti(30);
     }
     document.getElementById('result').classList.add('show');
     btn.classList.add('hidden');
-    if (navigator.vibrate) navigator.vibrate(fortune === '大吉' ? [80, 40, 80] : 40);
+    if (!instant && navigator.vibrate) navigator.vibrate(fortune === '大吉' ? [80, 40, 80] : 40);
+    lsSet(storageKey('drawn'), '1');
+  }
+
+  // 特典の消し込み：特典枠をタップすると「渡し済み」の印が付く（スタッフ確認用）
+  function onPrizeTap() {
+    if (!urlResult || !urlResult.prize) return;
+    if (lsGet(storageKey('redeemed'))) return;
+    if (!confirm('スタッフ確認用です。特典を渡しましたか？\n（まだ受け取っていない場合はキャンセルしてください）')) return;
+    const now = new Date();
+    const stampText = now.getFullYear() + '/' + (now.getMonth() + 1) + '/' + now.getDate();
+    lsSet(storageKey('redeemed'), stampText);
+    showStamp(stampText);
+    redeemOnServer();
+  }
+
+  function showStamp(dateText) {
+    document.getElementById('stamp').classList.add('show');
+    const el = document.getElementById('redeemedAt');
+    el.textContent = dateText ? dateText + ' 渡し済み' : '渡し済み';
+    el.style.display = 'block';
+    document.getElementById('prizeHint').classList.add('hidden');
+  }
+
+  // 抽選記録への引換済み記録（届かなくても画面の印は残る）
+  function redeemOnServer() {
+    if (!urlResult.code) return;
+    const cb = 'redeemCb' + Date.now();
+    window[cb] = function () { delete window[cb]; };
+    const s = document.createElement('script');
+    s.src = GAS_URL + '?action=redeem&d=' + encodeURIComponent(urlResult.code) + '&callback=' + cb;
+    s.onerror = function () { delete window[cb]; };
+    document.body.appendChild(s);
   }
 
   function confetti(n) {

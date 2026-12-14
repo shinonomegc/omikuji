@@ -36,7 +36,7 @@
   #tube::after { content: ""; position: absolute; inset: 0;
     background: repeating-linear-gradient(90deg, rgba(90,55,20,.10) 0 2px, rgba(0,0,0,0) 2px 11px);
   }
-  #tubeText { position: absolute; left: 50%; top: 78px; transform: translateX(-50%); z-index: 3; writing-mode: vertical-rl;
+  #tubeText { position: absolute; left: 50%; top: 124px; transform: translateX(-50%); z-index: 3; writing-mode: vertical-rl;
     font-size: 30px; font-weight: bold; letter-spacing: .34em; color: #6e451c; text-shadow: 0 1px 0 rgba(255,255,255,.35); }
   #cap { position: absolute; left: 50%; bottom: 248px; width: 172px; height: 46px; margin-left: -86px; z-index: 4;
     clip-path: polygon(16% 0, 84% 0, 100% 50%, 84% 100%, 16% 100%, 0 50%);
@@ -48,7 +48,7 @@
   #stick { position: absolute; left: 50%; bottom: 34px; width: 30px; height: 216px; margin-left: -15px; z-index: 1;
     background: linear-gradient(90deg, #e8e2d4, #fffdf4 40%, #f3ecdc); border: 1px solid #d8cfba; border-radius: 4px;
     transform: translateY(0); transition: transform .55s ease;
-    display: flex; align-items: flex-start; justify-content: center; padding-top: 30px;
+    display: flex; align-items: center; justify-content: flex-start; padding-top: 30px;
     writing-mode: vertical-rl; font-size: 21px; font-weight: bold; color: #b3261e; letter-spacing: .18em; }
   #stick.peek { transform: translateY(-54px); }
   #stick.out { transform: translateY(-182px); transition: transform 1.7s cubic-bezier(.22,.9,.32,1); animation: wobble 1.7s ease-in-out; }

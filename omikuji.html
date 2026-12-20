@@ -78,6 +78,8 @@
   #drawBtn { margin-top: 4px; padding: 14px 30px; font-size: 17px; font-weight: bold; color: #fff; background: #b3261e; border: none; border-radius: 999px; cursor: pointer; box-shadow: 0 4px 12px rgba(179,38,30,.4); }
   #drawBtn:disabled { background: #ccc; box-shadow: none; cursor: default; }
   #note { margin-top: 24px; font-size: 12px; color: #aaa; }
+  #usage { margin: 18px auto 0; max-width: 320px; text-align: left; font-size: 12px; line-height: 1.8; color: #777; border-top: 1px solid #e5dcc8; padding-top: 12px; }
+  #usage .usageTitle { font-weight: bold; color: #555; }
   #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
   #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 20; }
   #flash.go { animation: flash .55s ease-out; }
@@ -120,6 +122,7 @@
     <div id="again"></div>
   </div>
   <div id="note">特典のご利用は来場時にお声がけください。</div>
+  <div id="usage"><span class="usageTitle">使用上の注意</span><br>・有効期限：2027年3月31日まで<br>・特典は1回限りです。使用済みのQRコードは再利用できません。<br>・他の割引との併用はできません。</div>
 </div>
 <script>
   // 結果はURLから読む（直接リンク、またはLIFFの ?liff.state=...）。

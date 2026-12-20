@@ -38,13 +38,6 @@
   }
   #tubeText { position: absolute; left: 50%; top: 154px; transform: translateX(-50%); z-index: 3; writing-mode: vertical-rl;
     font-size: 30px; font-weight: bold; letter-spacing: .34em; color: #6e451c; text-shadow: 0 1px 0 rgba(255,255,255,.35); }
-  #cap { position: absolute; left: 50%; bottom: 248px; width: 172px; height: 46px; margin-left: -86px; z-index: 4;
-    clip-path: polygon(16% 0, 84% 0, 100% 50%, 84% 100%, 16% 100%, 0 50%);
-    background: linear-gradient(180deg, #e8c48c, #c99e5f);
-  }
-  #hole { position: absolute; left: 50%; top: 50%; width: 48px; height: 17px; margin: -8px 0 0 -24px;
-    background: radial-gradient(ellipse at center, #1d1005 55%, #4a2f14 100%); border-radius: 50%;
-    box-shadow: inset 0 2px 4px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.4); }
   #stick { position: absolute; left: 50%; bottom: 34px; width: 30px; height: 216px; margin-left: -15px; z-index: 1;
     background: linear-gradient(90deg, #e8e2d4, #fffdf4 40%, #f3ecdc); border: 1px solid #d8cfba; border-radius: 4px;
     transform: translateY(0); transition: transform .55s ease;
@@ -111,7 +104,6 @@
       <div id="stick"><span class="tip"></span><span id="stickText"></span></div>
       <div id="tube"></div>
       <div id="tubeText">おみくじ</div>
-      <div id="cap"><div id="hole"></div></div>
     </div>
   </div>
   <button id="drawBtn">おみくじを引く</button>

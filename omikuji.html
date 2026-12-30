@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap" rel="stylesheet">
 <title>新春運試しおみくじ</title>
 <style>
   * { box-sizing: border-box; }
@@ -48,25 +50,29 @@
   @keyframes wobble { 0%,100% { rotate: 0deg; } 25% { rotate: 2.2deg; } 55% { rotate: -1.8deg; } 80% { rotate: 1deg; } }
   #stick .tip { position: absolute; top: 0; left: 0; right: 0; height: 22px; background: #c0392b; border-radius: 4px 4px 0 0; }
   #stick.kyo { color: #555; }
-  /* 結果（おみくじの紙） */
-  #result { display: none; margin: 6px auto 0; max-width: 360px; background: #fffdf6; border: 1px solid #e5d9bd; border-top: 6px solid #b3261e;
-    border-radius: 4px; padding: 18px 16px 20px; box-shadow: 0 8px 22px rgba(0,0,0,.14); }
-  #result.show { display: block; animation: unfold .65s cubic-bezier(.2,.9,.3,1.15); transform-origin: 50% 0; }
+  /* 結果（おみくじの紙カード） */
+  #result { display: none; margin: 6px auto 0; max-width: 360px; }
+  #result.show { display: block; }
+  #omikujiCard { position: relative; background: linear-gradient(180deg, #fffdf4, #fdf3da); border: 2px solid #c8a24a; border-radius: 6px; padding: 30px 22px 26px; box-shadow: 0 10px 26px rgba(0,0,0,.18); animation: unfold .65s cubic-bezier(.2,.9,.3,1.15); transform-origin: 50% 0; overflow: hidden; }
+  #omikujiCard::before { content: ""; position: absolute; inset: 9px; border: 1.5px solid rgba(179,38,30,.55); border-radius: 3px; pointer-events: none; }
   @keyframes unfold { 0% { transform: scaleY(.35); opacity: 0; } 60% { opacity: 1; } 100% { transform: scaleY(1); opacity: 1; } }
-  .rays { width: 200px; height: 200px; margin: 0 auto; border-radius: 50%; background: repeating-conic-gradient(#f5d76e 0 12deg, #fffdf6 12deg 24deg); display: flex; align-items: center; justify-content: center; animation: spin 14s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .fortune { width: 138px; height: 138px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: bold; color: #b3261e; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
-  .fortune.kyo { color: #555; }
-  #prizeBox { margin: 16px auto 0; max-width: 320px; border: 2px solid #d4af37; border-radius: 10px; padding: 12px; background: #fffbe6; position: relative; }
-  #prizeBox .label { font-size: 12px; color: #a8842c; letter-spacing: .2em; }
-  #prizeBox .prize { font-size: 18px; font-weight: bold; margin-top: 4px; }
-  #stamp { display: none; position: absolute; right: 10px; top: 50%; transform: translateY(-50%) rotate(-12deg); border: 3px solid #b3261e; color: #b3261e; font-weight: bold; font-size: 20px; padding: 2px 10px; border-radius: 6px; background: rgba(255,255,255,.8); letter-spacing: .1em; }
+  .cardHead { font-size: 13px; letter-spacing: .35em; color: #a8842c; font-weight: bold; text-indent: .35em; }
+  .cardClub { font-size: 11px; letter-spacing: .25em; color: #b39b5e; margin-top: 3px; text-indent: .25em; }
+  .cardFortune { font-family: "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 112px; line-height: 1.2; color: #b3261e; transform: rotate(-2deg); margin: 12px 0 2px; text-shadow: 2px 3px 0 rgba(179,38,30,.14); }
+  .cardFortune.kyo { color: #555; text-shadow: 2px 3px 0 rgba(0,0,0,.12); }
+  .mizuhiki { display: flex; align-items: center; gap: 10px; margin: 14px 8px 0; }
+  .mizuhiki::before, .mizuhiki::after { content: ""; flex: 1; border-top: 2px solid #d4af37; }
+  .mizuhiki span { width: 13px; height: 13px; border-radius: 50%; background: #b3261e; box-shadow: 0 0 0 3px #f3d98b; }
+  #comment { margin: 14px 6px 0; font-size: 15px; line-height: 1.8; text-align: left; color: #4a3b28; }
+  #prizeBox { margin: 18px auto 0; border-top: 2px dashed #d4af37; padding: 14px 6px 2px; position: relative; }
+  #prizeBox .label { font-size: 12px; color: #a8842c; letter-spacing: .3em; text-indent: .3em; }
+  #prizeBox .prize { font-size: 20px; font-weight: bold; margin-top: 5px; color: #333; }
+  #stamp { display: none; position: absolute; right: 16px; top: 120px; transform: rotate(-12deg); border: 3px solid #b3261e; color: #b3261e; font-weight: bold; font-size: 22px; padding: 2px 12px; border-radius: 6px; background: rgba(255,255,255,.82); letter-spacing: .1em; z-index: 3; }
   #stamp.show { display: block; }
   #redeemedAt { font-size: 12px; color: #b3261e; margin-top: 6px; display: none; }
   #prizeHint { font-size: 11px; color: #aaa; margin-top: 6px; }
-  #qrWrap { margin: 10px auto 2px; width: 168px; height: 168px; background: #fff; padding: 8px; border-radius: 6px; }
-  #qrCanvas { width: 152px; height: 152px; display: block; }
-  #comment { margin: 16px auto 0; max-width: 320px; font-size: 15px; line-height: 1.7; text-align: left; }
+  #redeemBtn { margin: 12px auto 2px; padding: 12px 22px; font-size: 16px; font-weight: bold; color: #fff; background: #b3261e; border: none; border-radius: 999px; cursor: pointer; box-shadow: 0 3px 10px rgba(179,38,30,.35); }
+  #redeemWarn { font-size: 11px; color: #b3261e; margin-top: 6px; }
   #again { margin-top: 16px; font-size: 13px; color: #888; }
   #drawBtn { margin-top: 4px; padding: 14px 30px; font-size: 17px; font-weight: bold; color: #fff; background: #b3261e; border: none; border-radius: 999px; cursor: pointer; box-shadow: 0 4px 12px rgba(179,38,30,.4); }
   #drawBtn:disabled { background: #ccc; box-shadow: none; cursor: default; }
@@ -78,6 +84,7 @@
   #flash.go { animation: flash .55s ease-out; }
   @keyframes flash { 0% { opacity: 0; } 22% { opacity: .95; } 100% { opacity: 0; } }
   #bigFortune { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 21; pointer-events: none;
+    font-family: "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif;
     font-size: 128px; font-weight: bold; color: #b3261e; letter-spacing: .06em; text-shadow: 0 6px 30px rgba(179,38,30,.35); }
   #bigFortune.kyo { color: #555; text-shadow: 0 6px 30px rgba(0,0,0,.3); }
   #bigFortune.go { display: flex; animation: zoomIn 1.25s cubic-bezier(.16,.9,.3,1) forwards; }
@@ -108,13 +115,23 @@
   </div>
   <button id="drawBtn">おみくじを引く</button>
   <div id="result">
-    <div class="rays" id="rays"><div class="fortune" id="fortuneText"></div></div>
-    <div id="prizeBox"><div class="label">特典</div><div class="prize" id="prizeText"></div><div id="qrWrap" class="hidden"><canvas id="qrCanvas" width="152" height="152"></canvas></div><div id="stamp">渡し済み</div><div id="redeemedAt"></div><div id="prizeHint">ご利用の際は、このQRコードをフロントでご提示ください</div></div>
-    <div id="comment"></div>
+    <div id="omikujiCard">
+      <div class="cardHead">新春運試しおみくじ</div>
+      <div class="cardClub">東雲ゴルフクラブ</div>
+      <div class="cardFortune" id="fortuneText"></div>
+      <div class="mizuhiki"><span></span></div>
+      <div id="comment"></div>
+      <div id="prizeBox"><div class="label">特典</div><div class="prize" id="prizeText"></div></div>
+      <div id="stamp">渡し済み</div>
+    </div>
+    <button id="redeemBtn" class="hidden">使用済みにする</button>
+    <div id="redeemWarn" class="hidden">このボタンはフロントのスタッフが操作します。<br>お客様ご自身で押した場合は無効になります。</div>
+    <div id="redeemedAt"></div>
+    <div id="prizeHint">ご利用の際は、この画面をフロントでご提示ください</div>
     <div id="again"></div>
   </div>
-  <div id="note">特典のご利用は来場時にお声がけください。</div>
-  <div id="usage"><span class="usageTitle">使用上の注意</span><br>・有効期限：2027年3月31日まで<br>・特典は1回限りです。使用済みのQRコードは再利用できません。<br>・他の割引との併用はできません。</div>
+  <div id="note">特典は次回以降のご来場時に使えます（当選当日は使えません）。</div>
+  <div id="usage"><span class="usageTitle">使用上の注意</span><br>・有効期限：2027年3月31日まで<br>・特典は次回以降のご来場時に、1回限り使えます。当選当日は使えません。<br>・他の優待券・割引券と併用できます（無料プレー券との併用はできません）。</div>
 </div>
 <script>
   // 結果はURLから読む（直接リンク、またはLIFFの ?liff.state=...）。
@@ -235,135 +252,37 @@
       if (redeemed) {
         showStamp(redeemed);
       } else if (res && res.code) {
-        // 特典のQRコード（中身は引換コードの文字列だけ。消し込みはフロントのスキャナ読み取りで行う）
-        document.getElementById('qrWrap').classList.remove('hidden');
-        drawQr(document.getElementById('qrCanvas'), 'OMK-' + res.code);
+        // 消し込みはフロントのスタッフがこのボタンを操作する（実施要項の運営③）
+        const rb = document.getElementById('redeemBtn');
+        rb.classList.remove('hidden');
+        document.getElementById('redeemWarn').classList.remove('hidden');
+        rb.addEventListener('click', () => {
+          if (!confirm('スタッフ確認：この特典を使用済みにしますか？')) return;
+          const now = new Date();
+          const stamp = now.getFullYear() + '/' + (now.getMonth() + 1) + '/' + now.getDate() + ' ' + now.getHours() + ':' + ('0' + now.getMinutes()).slice(-2);
+          lsSet(storageKey('redeemed'), stamp);
+          showStamp(stamp);
+        });
       } else {
-        document.getElementById('prizeHint').textContent = 'デモ表示のためQRコードは出ていません';
+        document.getElementById('prizeHint').textContent = 'デモ表示のため消し込みボタンは出ていません';
       }
     } else {
       document.getElementById('prizeBox').classList.add('hidden');
-    }
-    const rays = document.getElementById('rays');
-    if (fortune === '大吉' || fortune === '中吉') {
-      rays.style.display = 'flex';
-    } else {
-      rays.style.background = 'none';
-      rays.style.animation = 'none';
     }
     document.getElementById('result').classList.add('show');
     btn.classList.add('hidden');
     lsSet(storageKey('drawn'), '1');
   }
 
-  // ---- QRコード生成（ページ内で完結。引換コードを外部へ送らない） ----
-  // バイトモード・バージョン2・誤り訂正レベルM固定（14文字程度のコード用）。
-  function drawQr(canvas, text) {
-    const m = qrMatrix(text);
-    const n = m.length, quiet = 2, scale = canvas.width / (n + quiet * 2);
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = '#000';
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      if (m[y][x]) ctx.fillRect(Math.floor((x + quiet) * scale), Math.floor((y + quiet) * scale), Math.ceil(scale), Math.ceil(scale));
-    }
-  }
-  function qrMatrix(text) {
-    const SIZE = 25, DATA_CW = 28, EC_CW = 16; // バージョン2-M（合計44符号語）
-    const bytes = [];
-    for (let i = 0; i < text.length; i++) bytes.push(text.charCodeAt(i) & 0xff);
-    // ビット列：モード(0100)＋長さ(8bit)＋データ
-    const bits = [];
-    const push = (v, len) => { for (let i = len - 1; i >= 0; i--) bits.push((v >> i) & 1); };
-    push(4, 4); push(bytes.length, 8);
-    bytes.forEach(b => push(b, 8));
-    const cap = DATA_CW * 8;
-    for (let i = 0; i < 4 && bits.length < cap; i++) bits.push(0);
-    while (bits.length % 8) bits.push(0);
-    const data = [];
-    for (let i = 0; i < bits.length; i += 8) {
-      let v = 0; for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
-      data.push(v);
-    }
-    for (let pad = 0xec; data.length < DATA_CW; pad ^= 0xec ^ 0x11) data.push(pad);
-    const codewords = data.concat(qrEc(data, EC_CW));
-    // モジュール配置
-    const m = [], fn = [];
-    for (let y = 0; y < SIZE; y++) { m.push(new Array(SIZE).fill(0)); fn.push(new Array(SIZE).fill(false)); }
-    const set = (x, y, v) => { if (x >= 0 && x < SIZE && y >= 0 && y < SIZE) { m[y][x] = v; fn[y][x] = true; } };
-    const finder = (cx, cy) => {
-      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
-        const d = Math.max(Math.abs(dx), Math.abs(dy));
-        set(cx + dx, cy + dy, (d !== 2 && d !== 4) ? 1 : 0);
-      }
-    };
-    finder(3, 3); finder(SIZE - 4, 3); finder(3, SIZE - 4);
-    for (let i = 0; i < SIZE; i++) { // タイミング
-      if (!fn[6][i]) set(i, 6, i % 2 === 0 ? 1 : 0);
-      if (!fn[i][6]) set(6, i, i % 2 === 0 ? 1 : 0);
-    }
-    // 配置パターン（中心 18,18）
-    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
-      const d = Math.max(Math.abs(dx), Math.abs(dy));
-      set(18 + dx, 18 + dy, d !== 1 ? 1 : 0);
-    }
-    // 形式情報の予約と暗モジュール
-    for (let i = 0; i < 9; i++) { if (!fn[8][i]) set(i, 8, 0); if (!fn[i][8]) set(8, i, 0); }
-    for (let i = 0; i < 8; i++) { set(SIZE - 1 - i, 8, 0); set(8, SIZE - 1 - i, 0); }
-    set(8, SIZE - 8, 1);
-    // データ配置（右下から2列ずつ、上下交互）＋マスク0（(x+y)%2==0 で反転）
-    const allBits = [];
-    codewords.forEach(c => push2(allBits, c));
-    function push2(arr, v) { for (let i = 7; i >= 0; i--) arr.push((v >> i) & 1); }
-    let idx = 0, upward = true;
-    for (let right = SIZE - 1; right >= 1; right -= 2) {
-      if (right === 6) right = 5;
-      for (let vert = 0; vert < SIZE; vert++) {
-        const y = upward ? SIZE - 1 - vert : vert;
-        for (let j = 0; j < 2; j++) {
-          const x = right - j;
-          if (!fn[y][x]) {
-            let bit = idx < allBits.length ? allBits[idx++] : 0;
-            if ((x + y) % 2 === 0) bit ^= 1;
-            m[y][x] = bit;
-          }
-        }
-      }
-      upward = !upward;
-    }
-    // 形式情報：誤り訂正M(00)＋マスク0(000) のBCH(15,5)
-    let fmt = 0; // データ5bit = 00000
-    let rem = fmt;
-    for (let i = 0; i < 10; i++) rem = (rem << 1) ^ (((rem >> 9) & 1) ? 0x537 : 0);
-    const fmtBits = ((fmt << 10) | (rem & 0x3ff)) ^ 0x5412;
-    const fb = i => (fmtBits >> i) & 1;
-    for (let i = 0; i <= 5; i++) m[8][i] = fb(i);
-    m[8][7] = fb(6); m[8][8] = fb(7); m[7][8] = fb(8);
-    for (let i = 9; i < 15; i++) m[14 - i][8] = fb(i);
-    for (let i = 0; i < 8; i++) m[8][SIZE - 1 - i] = fb(i);
-    for (let i = 8; i < 15; i++) m[SIZE - 15 + i][8] = fb(i);
-    m[SIZE - 8][8] = 1;
-    return m;
-  }
-  function qrEc(data, ecLen) {
-    // GF(256) 上の Reed-Solomon 誤り訂正符号
-    const exp = new Array(512), log = new Array(256);
-    let x = 1;
-    for (let i = 0; i < 255; i++) { exp[i] = x; log[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
-    for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
-    const mul = (a, b) => (a && b) ? exp[log[a] + log[b]] : 0;
-    let gen = [1];
-    for (let i = 0; i < ecLen; i++) {
-      const next = new Array(gen.length + 1).fill(0);
-      gen.forEach((c, j) => { next[j] ^= c; next[j + 1] ^= mul(c, exp[i]); });
-      gen = next;
-    }
-    const msg = data.concat(new Array(ecLen).fill(0));
-    for (let i = 0; i < data.length; i++) {
-      const coef = msg[i];
-      if (coef) for (let j = 0; j < gen.length; j++) msg[i + j] ^= mul(gen[j], coef);
-    }
-    return msg.slice(data.length);
+  // 消し込み済みの表示（渡し済みスタンプ＋日時）
+  function showStamp(stamp) {
+    document.getElementById('stamp').classList.add('show');
+    const ra = document.getElementById('redeemedAt');
+    ra.textContent = '使用済み：' + stamp;
+    ra.style.display = 'block';
+    document.getElementById('redeemBtn').classList.add('hidden');
+    document.getElementById('redeemWarn').classList.add('hidden');
+    document.getElementById('prizeHint').textContent = 'この特典は使用済みです';
   }
 
   // ---- 音（Web Audioで合成。外部ファイルなし） ----

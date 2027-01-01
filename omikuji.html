@@ -74,6 +74,9 @@
   #redeemBtn { margin: 12px auto 2px; padding: 12px 22px; font-size: 16px; font-weight: bold; color: #fff; background: #b3261e; border: none; border-radius: 999px; cursor: pointer; box-shadow: 0 3px 10px rgba(179,38,30,.35); }
   #redeemWarn { font-size: 11px; color: #b3261e; margin-top: 6px; }
   #again { margin-top: 16px; font-size: 13px; color: #888; }
+  #shareBox { margin-top: 22px; border-top: 1px solid #e5dcc8; padding-top: 16px; }
+  .shareLead { font-size: 13px; color: #777; margin-bottom: 10px; }
+  #shareBtn { display: inline-block; padding: 12px 26px; font-size: 15px; font-weight: bold; color: #fff; background: #06c755; border-radius: 999px; text-decoration: none; box-shadow: 0 3px 10px rgba(6,199,85,.35); }
   #drawBtn { margin-top: 4px; padding: 14px 30px; font-size: 17px; font-weight: bold; color: #fff; background: #b3261e; border: none; border-radius: 999px; cursor: pointer; box-shadow: 0 4px 12px rgba(179,38,30,.4); }
   #drawBtn:disabled { background: #ccc; box-shadow: none; cursor: default; }
   #note { margin-top: 24px; font-size: 12px; color: #aaa; }
@@ -129,6 +132,10 @@
     <div id="redeemedAt"></div>
     <div id="prizeHint">ご利用の際は、この画面をフロントでご提示ください</div>
     <div id="again"></div>
+    <div id="shareBox">
+      <div class="shareLead">お友だちにも教えてあげてください（1月3日まで）</div>
+      <a id="shareBtn" href="#" target="_blank" rel="noopener">LINEで友だちに送る</a>
+    </div>
   </div>
   <div id="note">特典は当選した当日から使えます。</div>
   <div id="usage"><span class="usageTitle">使用上の注意</span><br>・有効期限：2027年3月31日まで<br>・特典は当選当日から使えます。1回限りです。<br>・ご利用は当選されたご本人のみです。他の方への譲渡はできません。<br>・割引の対象はプレー代のみです。昼食代・利用税・入湯税は対象外です。プレーのない昼食のみのご利用には使えません。<br>・他の優待券・割引券と併用できます（無料プレー券との併用はできません）。</div>
@@ -153,6 +160,13 @@
   }
   btn.addEventListener('click', onDraw);
   tubeWrap.addEventListener('click', onDraw);
+
+  // 友だちへの共有（LINEの共有画面を開く。文面に友だち追加リンクを含む）
+  const SHARE_TEXT = '🎍東雲ゴルフクラブの「新春運試しおみくじ」🎍\n'
+    + 'はずれなしで、全員にプレー代の割引券が当たります。大吉は平日無料プレー券です。\n'
+    + '1月3日までの期間限定。友だち追加で引けます。\n'
+    + 'https://line.me/R/ti/p/@rtf2195a';
+  document.getElementById('shareBtn').href = 'https://line.me/R/msg/text/?' + encodeURIComponent(SHARE_TEXT);
 
   function storageKey(kind) { return 'omikuji-' + kind + '-' + (urlResult && urlResult.code ? urlResult.code : 'demo'); }
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
